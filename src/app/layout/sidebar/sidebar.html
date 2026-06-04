@@ -1,0 +1,88 @@
+<div class="sidebar" [class.collapsed]="!isOpen">
+
+  <button class="toggle-btn" (click)="toggleSidebar()">
+    {{ isOpen ? '<<' : '>>' }}
+  </button>
+
+  <div *ngIf="isOpen" class="menu-content">
+
+    <h2 routerLink="/" class="logo">
+      Employee Management
+    </h2>
+
+    <ul>
+
+      <li>
+        <a routerLink="/">
+          📊 Dashboard
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/department">
+          🏢 Department
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/employee">
+          👨 Employee
+        </a>
+      </li>
+
+    </ul>
+
+    <!-- ADMIN PROFILE -->
+    <div class="admin-wrapper">
+
+      <div class="admin-profile" (click)="toggleAdminMenu()">
+
+        <!-- PROFILE IMAGE -->
+        <div class="avatar">
+
+  <img
+    *ngIf="profileImage"
+    [src]="profileImage"
+    alt="Admin"
+    (error)="profileImage=''"
+  />
+
+  <span *ngIf="!profileImage">
+    {{ adminName.charAt(0) }}
+  </span>
+
+</div>
+
+        <!-- ADMIN INFO -->
+        <div class="admin-info" *ngIf="isOpen">
+          <h4>{{ adminName }}</h4>
+          <p>{{ role }}</p>
+        </div>
+
+      </div>
+
+      <!-- DROPDOWN -->
+      <div
+        class="admin-dropdown"
+        *ngIf="showAdminMenu && isOpen"
+      >
+
+        <a routerLink="/profile">
+          👤 My Profile
+        </a>
+
+        <a routerLink="/change-password">
+          🔒 Change Password
+        </a>
+
+        <button (click)="logout()">
+          🚪 Logout
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

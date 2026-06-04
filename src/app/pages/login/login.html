@@ -1,0 +1,47 @@
+<div class="login-container">
+
+  <div class="login-card">
+
+    <h1>Admin Login</h1>
+    <p>Sign in to Employee Management System</p>
+
+    <input
+      type="email"
+      [(ngModel)]="loginData.email"
+      placeholder="Enter Email"
+    />
+
+    <div class="password-box">
+      <input
+        [type]="showPassword ? 'text' : 'password'"
+        [(ngModel)]="loginData.password"
+        placeholder="Enter Password"
+      />
+
+      <button
+        type="button"
+        class="eye-btn"
+        (click)="togglePassword()"
+      >
+        {{ showPassword ? '🙈' : '👁️' }}
+      </button>
+    </div>
+
+    <div
+      class="error-message"
+      *ngIf="errorMessage"
+    >
+      {{ errorMessage }}
+    </div>
+
+    <button
+      class="login-btn"
+      (click)="login()"
+      [disabled]="isLoading"
+    >
+      {{ isLoading ? 'Logging in...' : 'Login' }}
+    </button>
+
+  </div>
+
+</div>

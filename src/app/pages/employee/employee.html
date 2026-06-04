@@ -1,0 +1,329 @@
+<div class="employee-card">
+
+  <h1>Employee Management</h1>
+
+  <div class="main-card">
+
+    <!-- TOP ACTION BUTTONS -->
+    <div class="top-actions">
+      <button
+        type="button"
+        class="action-btn add-toggle-btn"
+        (click)="toggleAddForm()">
+        Add Employee
+      </button>
+
+      <button
+        type="button"
+        class="action-btn upload-toggle-btn"
+        (click)="toggleUploadSection()">
+        Upload Excel
+      </button>
+
+    
+    </div>
+
+    <!-- SEARCH + FILTERS -->
+<div class="filter-section">
+
+  <input
+    type="text"
+    placeholder="Search by name or email..."
+    [(ngModel)]="searchText"
+    (input)="resetPagination()"
+    class="search-box"
+  />
+
+  <select
+    [(ngModel)]="selectedDepartment"
+    (change)="resetPagination()"
+    class="filter-dropdown"
+  >
+    <option value="">All Departments</option>
+
+    <option
+      *ngFor="let dept of departments"
+      [value]="dept.departmentId"
+    >
+      {{ dept.departmentName }}
+    </option>
+  </select>
+
+  <select
+    [(ngModel)]="selectedStatus"
+    (change)="resetPagination()"
+    class="filter-dropdown"
+  >
+    <option value="">All Status</option>
+    <option value="active">Active</option>
+    <option value="inactive">Inactive</option>
+  </select>
+
+</div>
+
+    <!-- TOP ADD FORM -->
+    <div class="employee-form" *ngIf="showAddForm">
+      <div class="form-row">
+
+        <div class="field-group">
+          <label>Enter your name</label>
+          <input
+            [(ngModel)]="addData.employeeName"
+            (keypress)="allowNameInput($event)"
+          />
+        </div>
+
+        <div class="field-group">
+          <label>Enter your email</label>
+          <input
+            [(ngModel)]="addData.employeeEmail"
+          />
+        </div>
+
+        <div class="field-group">
+          <label>Enter your phone number</label>
+          <input
+            [(ngModel)]="addData.phoneNumber"
+            (keypress)="allowPhoneInput($event)"
+          />
+        </div>
+
+        <div class="field-group">
+          <label>Select your department</label>
+          <select [(ngModel)]="addData.departmentId">
+            <option value="">Select Department</option>
+            <option
+              *ngFor="let dept of departments"
+              [value]="dept.departmentId">
+              {{ dept.departmentName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="button-group">
+          <button
+            type="button"
+            class="save-btn"
+            (click)="addEmployee()">
+            Save
+          </button>
+
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cancelAddForm()">
+            Cancel
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- INVALID ROWS -->
+    <div *ngIf="invalidRows.length > 0" class="validation-preview">
+      <div class="preview-header">
+  <h4>Invalid Excel Rows</h4>
+
+  <button
+    type="button"
+    class="export-btn"
+    (click)="exportPreviewExcel()"
+  >
+    Export Preview
+  </button>
+</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Department</th>
+            <th>Error</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of invalidRows"  [class.valid-row]="row.errorMessage === 'Inserted successfully'"
+  [class.invalid-row]="row.errorMessage !== 'Inserted successfully'">
+            <td>{{ row.rowNumber }}</td>
+            <td>{{ row.employeeName }}</td>
+            <td>{{ row.employeeEmail }}</td>
+            <td>{{ row.phoneNumber }}</td>
+            <td>{{ row.departmentName }}</td>
+            <td>{{ row.errorMessage }}</td>
+          </tr>
+        </tbody>
+      </table>
+      
+    </div>
+
+    <!-- EXCEL SECTION -->
+    <div class="excel-upload" *ngIf="showUploadSection">
+      <label class="upload-text">
+        Upload your excel file here
+      </label>
+
+      <div class="file">
+        <label class="file-label">
+          <input
+            class="file-input"
+            type="file"
+            accept=".xlsx,.xls"
+            (change)="onFileSelected($event)"
+          />
+
+          <span class="file-cta">
+            📁 Choose File
+          </span>
+
+          <span class="file-name">
+            {{ selectedFile?.name || 'No file chosen' }}
+          </span>
+        </label>
+      </div>
+
+      <button
+        type="button"
+        class="upload-btn"
+        (click)="uploadExcel()">
+        Upload Excel
+      </button>
+
+      <button
+        type="button"
+        class="export-btn"
+        (click)="exportEmployees()">
+        Export Employees
+      </button>
+
+      
+    </div>
+
+    <!-- EDIT FORM -->
+    <div class="edit-form" *ngIf="showEditModal">
+      <div class="edit-row">
+
+        <div class="field-group">
+          <label>Enter your name</label>
+          <input
+            [(ngModel)]="editData.employeeName"
+            (keypress)="allowNameInput($event)"
+          />
+        </div>
+
+        <div class="field-group">
+          <label>Enter your email</label>
+          <input
+            [(ngModel)]="editData.employeeEmail"
+          />
+        </div>
+
+        <div class="field-group">
+          <label>Enter your phone number</label>
+          <input
+            [(ngModel)]="editData.phoneNumber"
+            (keypress)="allowPhoneInput($event)"
+          />
+        </div>
+
+        <div class="field-group">
+          <label>Select your department</label>
+          <select [(ngModel)]="editData.departmentId">
+            <option
+              *ngFor="let dept of departments"
+              [value]="dept.departmentId">
+              {{ dept.departmentName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="button-group">
+          <button
+            type="button"
+            class="save-btn"
+            (click)="saveEmployee()">
+            Save
+          </button>
+
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="closeModal()">
+            Cancel
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EMPLOYEE TABLE -->
+  <table>
+    <thead>
+      <tr>
+        <th>Sr No.</th>
+       
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Department</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let emp of paginatedEmployees; let i = index">
+        <td>{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+        
+        <td>{{ emp.employeeName }}</td>
+        <td>{{ emp.employeeEmail }}</td>
+        <td>{{ emp.phoneNumber }}</td>
+        <td>{{ emp.departmentName }}</td>
+
+        <td>
+          <button
+            type="button"
+            class="icon-btn edit-btn"
+            (click)="openEdit(emp)">
+            ✏️
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn delete-btn"
+            (click)="deleteEmployee(emp)">
+            🗑️
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- PAGINATION -->
+  <div class="pagination">
+
+  <button
+    type="button"
+    (click)="prevPage()"
+    [disabled]="currentPage === 1">
+    Previous
+  </button>
+
+  <span>
+    Page {{ currentPage }}
+  </span>
+
+  <button
+    type="button"
+    (click)="nextPage()"
+    [disabled]="currentPage * itemsPerPage >= filteredEmployees.length">
+    Next
+  </button>
+
+</div>
+
+</div>

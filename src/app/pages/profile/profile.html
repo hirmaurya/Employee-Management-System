@@ -1,0 +1,61 @@
+<div class="profile-container">
+
+  <div class="profile-card">
+
+    <h1>My Profile</h1>
+
+    <div class="image-section">
+
+      <img
+        [src]="profileData.profileImage || ''"
+(error)="profileData.profileImage=''"
+        alt="Admin"
+      />
+
+      <input
+        type="file"
+        (change)="onFileSelected($event)"
+      />
+
+      <button (click)="uploadImage()">
+        Upload Image
+      </button>
+
+    </div>
+
+    <div class="form-group">
+      <label>Name</label>
+      <input
+        [(ngModel)]="profileData.adminName"
+      />
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input
+        [(ngModel)]="profileData.email"
+      />
+    </div>
+
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input
+        [(ngModel)]="profileData.phoneNumber"
+      />
+    </div>
+
+    <div class="form-group">
+      <label>Role</label>
+      <input
+        [value]="profileData.role"
+        readonly
+      />
+    </div>
+
+    <button class="save-btn" (click)="saveProfile()">
+      Save Changes
+    </button>
+
+  </div>
+
+</div>

@@ -1,0 +1,256 @@
+<div class="department-card">
+
+  <h1>Department Management</h1>
+
+  <div class="main-card">
+
+    <!-- TOP BUTTONS -->
+    <div class="top-actions">
+      <button
+        type="button"
+        class="action-btn add-toggle-btn"
+        (click)="toggleAddForm()">
+        Add Department
+      </button>
+
+      <button
+        type="button"
+        class="action-btn upload-toggle-btn"
+        (click)="toggleUploadSection()">
+        Upload Excel
+      </button>
+    
+    </div>
+
+    <!-- SEARCH -->
+<div class="filter-section">
+
+  <input
+    type="text"
+    placeholder="Search department..."
+    [(ngModel)]="searchText"
+    (input)="resetPagination()"
+    class="search-box"
+  />
+
+</div>
+
+    <!-- ADD FORM -->
+    <div class="department-form" *ngIf="showAddForm">
+      <div class="form-row">
+
+        <div class="field-group">
+          <label>Enter department name</label>
+          <input
+            [(ngModel)]="addData.departmentName"
+            (keypress)="allowDepartmentInput($event)"
+          />
+        </div>
+
+        <div class="button-group">
+          <button
+            type="button"
+            class="save-btn"
+            (click)="addDepartment()">
+            Save
+          </button>
+
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cancelAddForm()">
+            Cancel
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- INVALID ROWS -->
+<div *ngIf="invalidRows.length > 0" class="validation-preview">
+  <div class="preview-header">
+  <h4>Invalid Excel Rows</h4>
+
+  <button
+    type="button"
+    class="export-btn"
+    (click)="exportPreviewExcel()"
+  >
+    Export Preview
+  </button>
+</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Row</th>
+        <th>Department Name</th>
+        <th>Error</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr
+        *ngFor="let row of invalidRows"
+        [ngClass]="{
+          'valid-row': row.errorMessage === 'Inserted successfully',
+          'invalid-row': row.errorMessage !== 'Inserted successfully'
+        }"
+      >
+        <td>{{ row.rowNumber }}</td>
+        <td>{{ row.departmentName }}</td>
+        <td>{{ row.errorMessage }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  
+</div>
+
+    <!-- EXCEL UPLOAD -->
+    <div class="excel-upload" *ngIf="showUploadSection">
+
+      <label class="upload-text">
+        Upload department excel file
+      </label>
+
+      <div class="file">
+        <label class="file-label">
+
+          <input
+            class="file-input"
+            type="file"
+            accept=".xlsx,.xls"
+            (change)="onFileSelected($event)"
+          />
+
+          <span class="file-cta">
+            📁 Choose File
+          </span>
+
+          <span class="file-name">
+            {{ selectedFile?.name || 'No file chosen' }}
+          </span>
+
+        </label>
+      </div>
+
+      <button
+        type="button"
+        class="upload-btn"
+        (click)="uploadDepartmentExcel()">
+        Upload Excel
+      </button>
+
+      <button
+        type="button"
+        class="export-btn"
+        (click)="exportDepartments()">
+        Export Departments
+      </button>
+
+
+    </div>
+
+    <!-- EDIT FORM -->
+   <!-- EDIT FORM -->
+<div class="edit-form" *ngIf="showEditModal">
+  <div class="edit-row">
+
+    <div class="field-group">
+      <label>Enter department name</label>
+      <input
+        [(ngModel)]="editData.departmentName"
+        (keypress)="allowDepartmentInput($event)"
+      />
+    </div>
+
+    <div class="button-group">
+      <button
+        type="button"
+        class="save-btn"
+        (click)="saveDepartment()">
+        Update Name
+      </button>
+
+      <button
+        type="button"
+        class="cancel-btn"
+        (click)="closeModal()">
+        Cancel
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+  <table>
+    <thead>
+      <tr>
+        <th>Sr No.</th>
+       
+        <th>Department Name</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let dept of paginatedDepartments; let i = index">
+        <td>{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+     
+        <td>{{ dept.departmentName }}</td>
+      
+          
+
+        <td>
+          <button
+            type="button"
+            class="icon-btn"
+            (click)="openEdit(dept)">
+            ✏️
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            (click)="deleteDepartment(dept)">
+            🗑️
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- PAGINATION -->
+  <div class="pagination">
+
+  <button
+    type="button"
+    (click)="prevPage()"
+    [disabled]="currentPage === 1">
+    Previous
+  </button>
+
+  <span>
+    Page {{ currentPage }}
+  </span>
+
+  <button
+    type="button"
+    (click)="nextPage()"
+    [disabled]="currentPage * itemsPerPage >= filteredDepartments.length">
+    Next
+  </button>
+
+</div>
+  <app-confirm-dialog
+  [isVisible]="showConfirmDialog"
+  [title]="confirmTitle"
+  [message]="confirmMessage"
+  (confirm)="confirmDialogAction()"
+  (cancel)="closeConfirmDialog()">
+</app-confirm-dialog>
+</div>
+
+</div>
